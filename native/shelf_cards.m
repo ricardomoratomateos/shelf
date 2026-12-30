@@ -14,7 +14,8 @@ static const CGFloat SHCrossSide = 22;
 static const CGFloat SHPagerHeight = 24;
 static const CGFloat SHFilesHeight = 124;
 static const CGFloat SHLinkHeight = 78;
-static const CGFloat SHTextHeight = 100;
+static const CGFloat SHTextHeight = 100;  // at most: a short text gets a smaller card
+static const CGFloat SHShortTextHeight = 42;
 static const CGFloat SHPreviewHeight = 82;  // of a file, above its name
 
 // The picture is under the pointer. The other items of a stack travel with it, unseen.
@@ -241,7 +242,13 @@ void SHDrawFitted(NSImage *image, NSRect area, CGFloat degrees, CGFloat alpha) {
 }
 
 static NSString *SHSymbolText(SHCardView *view) {
-    if (view.kind == SHCardLink) return view.text.length ? view.text : view.link.host ?: view.link.absoluteString;
+    if (view.kind == SHCardLink) {
+        if (view.text.length) return view.text;
+        // Without a title, the address says more than the host, which is shown anyway.
+        NSString *address = view.link.absoluteString;
+        const NSRange scheme = [address rangeOfString:@"://"];
+        return scheme.location == NSNotFound ? address : [address substringFromIndex:NSMaxRange(scheme)];
+    }
     return view.files.count == 1 ? view.files[0].lastPathComponent
                                  : [NSString stringWithFormat:@"%lu files", (unsigned long)view.files.count];
 }
@@ -489,7 +496,12 @@ void SHKeepLink(NSURL *link, NSString *title, NSScreen *screen) {
 }
 
 void SHKeepText(NSString *text, NSScreen *screen) {
-    SHCardView *view = SHMakeCard(SHCardText, SHTextHeight);
+    const NSRect lines = [text boundingRectWithSize:NSMakeSize(SHCardWidth - 46, SHTextHeight)
+                                            options:NSStringDrawingUsesLineFragmentOrigin
+                                         attributes:@{NSFontAttributeName : [NSFont systemFontOfSize:11]}
+                                            context:nil];
+    const CGFloat height = MIN(SHTextHeight, MAX(SHShortTextHeight, ceil(lines.size.height) + 22));
+    SHCardView *view = SHMakeCard(SHCardText, height);
     view.text = text;
     SHPaint(view);
     SHShowCard(view, screen);

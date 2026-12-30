@@ -1,0 +1,9 @@
+namespace shelf
+
+/// A menu bar app: a shelf at the right edge of the screen for things that are on their way elsewhere.
+pub fn main() -> u8 {
+    provide { shelf.infrastructure.MacSys } {
+        shelf.infrastructure.MacSys.run()
+    }
+    0
+}

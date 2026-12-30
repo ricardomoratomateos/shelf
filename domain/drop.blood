@@ -1,0 +1,36 @@
+namespace shelf.domain
+
+/// What one drag carries. Apps often put the same thing on it in several forms.
+@derive(Copy)
+pub struct Drop {
+    pub files: bool
+    /// Picture data with no file behind it, as browsers drag it.
+    pub pictures: bool
+    pub links: bool
+    pub text: bool
+    /// Files that the source writes only when they are dropped, as Mail and Photos do.
+    pub promises: bool
+    pub promises_picture: bool
+}
+
+/// The one form that goes on the shelf.
+@derive(Copy)
+pub enum Kept { Files, Pictures, Promised, Links, Text, Nothing }
+
+pub fn what_to_keep(drop: Drop) -> Kept {
+    if drop.files {
+        .Files
+    } else if drop.pictures && (drop.links || !drop.text) {
+        // A selection of text can bring a rendering of itself, which is not what the user drags.
+        .Pictures
+    } else if drop.promises && (!drop.links || drop.promises_picture) {
+        // Browsers promise a bookmark file with every link, which is worth less than the link.
+        .Promised
+    } else if drop.links {
+        .Links
+    } else if drop.text {
+        .Text
+    } else {
+        .Nothing
+    }
+}

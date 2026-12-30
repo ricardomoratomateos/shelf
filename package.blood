@@ -1,0 +1,17 @@
+Package {
+    name: "shelf"
+    version: "0.1.0"
+    entry: "shelf.main"
+    // No .Net, on purpose: what is on the shelf never leaves the Mac.
+    caps: []
+    deps: []
+    ffi: Ffi {
+        symbols: ["shelf_*"]
+        macos: Link {
+            c_sources: ["native/shelf_app.m", "native/shelf_cards.m", "native/shelf_drop.m"]
+            include_dirs: ["native"]
+            c_flags: ["-std=c23", "-O2", "-fobjc-arc", "-Wall", "-Wextra"]
+            frameworks: ["AppKit", "Foundation", "QuartzCore", "QuickLookThumbnailing", "ServiceManagement", "UniformTypeIdentifiers"]
+        }
+    }
+}

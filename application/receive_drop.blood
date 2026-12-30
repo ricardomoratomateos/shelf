@@ -1,0 +1,13 @@
+namespace shelf.application
+
+/// The cards at the edge of the screen. `false` when the drop could not be kept.
+pub service Cards {
+    fn keep(kept: shelf.domain.Kept) -> bool
+}
+
+pub fn receive_drop(drop: shelf.domain.Drop) -> bool needs { Cards } {
+    match shelf.domain.what_to_keep(drop) {
+        .Nothing => false,
+        kept => Cards.keep(kept),
+    }
+}

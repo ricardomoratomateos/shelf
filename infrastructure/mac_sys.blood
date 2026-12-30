@@ -1,0 +1,43 @@
+/// `native/shelf_mac.h`, the contract with the Objective-C shim.
+namespace shelf.infrastructure
+
+pub const SHELF_KEEP_FILES: i32 = 0
+pub const SHELF_KEEP_PICTURES: i32 = 1
+pub const SHELF_KEEP_PROMISED: i32 = 2
+pub const SHELF_KEEP_LINKS: i32 = 3
+pub const SHELF_KEEP_TEXT: i32 = 4
+
+pub extern service MacSys {
+    fn run() = "shelf_run"
+    fn keep(what: i32) -> i32 = "shelf_keep"
+}
+
+pub layer shelf.application.Cards.Mac: shelf.application.Cards needs { MacSys } {
+    fn keep(kept: shelf.domain.Kept) -> bool {
+        let what = match kept {
+            .Files => SHELF_KEEP_FILES,
+            .Pictures => SHELF_KEEP_PICTURES,
+            .Promised => SHELF_KEEP_PROMISED,
+            .Links => SHELF_KEEP_LINKS,
+            .Text => SHELF_KEEP_TEXT,
+            .Nothing => return false,
+        }
+        MacSys.keep(what) == 1
+    }
+}
+
+/// The shim calls this while the drop is still in hand.
+@export("shelf_receive_drop")
+pub fn shelf_receive_drop(files: i32, pictures: i32, links: i32, text: i32, promises: i32, promises_picture: i32) -> i32 needs { MacSys } {
+    let drop = shelf.domain.Drop {
+        files: files != 0,
+        pictures: pictures != 0,
+        links: links != 0,
+        text: text != 0,
+        promises: promises != 0,
+        promises_picture: promises_picture != 0,
+    }
+    provide { shelf.application.Cards.Mac } {
+        if shelf.application.receive_drop(drop) { 1 } else { 0 }
+    }
+}

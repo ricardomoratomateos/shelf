@@ -1,0 +1,30 @@
+namespace shelf.domain
+
+priv fn carries(files: bool, pictures: bool, links: bool, text: bool, promises: bool, promises_picture: bool) -> Kept {
+    what_to_keep(Drop { files, pictures, links, text, promises, promises_picture })
+}
+
+test "a file wins over everything that describes it" {
+    assert carries(true, true, true, true, false, false) is .Files
+}
+
+test "a picture dragged from a browser is kept, not its address" {
+    assert carries(false, true, true, true, true, true) is .Pictures
+}
+
+test "a selection of text that brings a rendering of itself stays text" {
+    assert carries(false, true, false, true, false, false) is .Text
+}
+
+test "a link is worth more than the bookmark file promised with it" {
+    assert carries(false, false, true, true, true, false) is .Links
+}
+
+test "a promised picture wins over its address, and a lone promise is received" {
+    assert carries(false, false, true, false, true, true) is .Promised
+    assert carries(false, false, false, false, true, false) is .Promised
+}
+
+test "an empty drag keeps nothing" {
+    assert carries(false, false, false, false, false, false) is .Nothing
+}

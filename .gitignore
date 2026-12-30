@@ -1,0 +1,6 @@
+.blood/
+*.o
+/shelf
+/dist/
+/CLAUDE.local.md
+.DS_Store
